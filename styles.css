@@ -601,6 +601,8 @@ button {
 #tm-land .is-visited { fill: var(--map-visited); }
 #tm-land .is-highlighted { fill: #adae9f; }
 #tm-land .is-visited.is-highlighted { fill: #24483f; }
+.map-place { cursor: pointer; }
+.map-place.is-highlighted .place-dot { fill: #24483f; stroke: #24483f; }
 
 .map-tooltip {
   position: absolute;
@@ -616,16 +618,41 @@ button {
 }
 
 .map-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   padding: 8px 4px 12px;
 }
 
 .map-note { color: #625f56; font-size: 13px; word-break: keep-all; }
+.map-destinations { grid-area: 1 / 1 / 2 / -1; }
+.map-destinations summary {
+  width: fit-content;
+  max-width: calc(100% - 156px);
+  padding-block: 11px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.map-destinations summary::marker { color: var(--map-visited); }
+.map-destination-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 8px 24px;
+  margin: 12px 0 4px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 14px;
+}
+.map-destination-list li { overflow-wrap: anywhere; }
+.map-destination-list span {
+  margin-inline-start: 4px;
+  color: #625f56;
+  font: 12px/1.5 var(--font-mono);
+}
 .map-controls {
+  grid-area: 1 / 2 / 2 / 3;
+  z-index: 1;
   margin-inline-start: auto;
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -651,7 +678,6 @@ button {
 @media (max-width: 500px) {
   .nav-map-full { display: none; }
   .map-footer { padding-inline: 4px; }
-  .map-note { flex: 1 1 135px; }
 }
 
 /* ---------- Personal ---------- */

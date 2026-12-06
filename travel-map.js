@@ -17,26 +17,46 @@
     if (!object.isConnected || !source || source.localName !== "svg") return;
 
     const svg = document.importNode(source, true);
-    const visited = new Set(Array.from(svg.querySelectorAll("#tm-visit-list use"),
-      mark => mark.getAttribute("href").slice(1)));
-    const complete = visited.size === Number(section.querySelector("#visited-country-count").textContent);
+    const destinations = Array.from(svg.querySelectorAll(".map-place"));
+    svg.querySelectorAll("#tm-visit-list use").forEach(mark => {
+      const country = svg.querySelector(mark.getAttribute("href"));
+      if (mark.dataset.name) country.dataset.name = mark.dataset.name;
+      if (mark.dataset.en) country.dataset.en = mark.dataset.en;
+      destinations.push(country);
+    });
+    const countries = new Set(destinations.map(place => place.dataset.country || place.id));
+    const complete = countries.size === Number(section.querySelector("#visited-country-count").textContent);
     const otherStatus = complete ? "미방문" : "지도 기록 없음";
 
-    section.querySelector("#map-recorded-count").textContent = visited.size;
-    section.querySelector("#map-archive-note").hidden = complete;
+    function placeLabel(place) {
+      return place.dataset.en ? place.dataset.name + " · " + place.dataset.en : place.dataset.name;
+    }
+
+    const list = section.querySelector(".map-destination-list");
+    destinations.forEach(place => {
+      place.classList.add("is-visited");
+      place.setAttribute("tabindex", "0");
+      place.setAttribute("role", "img");
+      place.setAttribute("aria-label", placeLabel(place) + ", 방문");
+
+      const item = document.createElement("li");
+      item.textContent = place.dataset.name;
+      if (place.dataset.en) {
+        const englishName = document.createElement("span");
+        englishName.lang = "en";
+        englishName.textContent = place.dataset.en;
+        item.append(" ", englishName);
+      }
+      list.append(item);
+    });
+    section.querySelector("#map-destination-count").textContent = destinations.length;
+    section.querySelector("#map-archive-note").hidden = true;
+    section.querySelector("#map-destinations").hidden = false;
     section.querySelector("#map-other-label").textContent = complete ? "Not Yet" : "Not Yet Mapped";
     svg.querySelector("#tm-marks").remove();
     svg.querySelector("#tm-visit-list").remove();
-    svg.querySelectorAll("#tm-land path").forEach(country => {
-      if (visited.has(country.id)) {
-        country.classList.add("is-visited");
-        country.setAttribute("tabindex", "0");
-        country.setAttribute("role", "img");
-        country.setAttribute("aria-label", country.dataset.name + ", 방문");
-      } else {
-        country.setAttribute("aria-hidden", "true");
-      }
-    });
+    svg.querySelectorAll("#tm-land path:not(.is-visited)").forEach(country =>
+      country.setAttribute("aria-hidden", "true"));
     svg.setAttribute("role", "group");
     svg.setAttribute("tabindex", "0");
     object.replaceWith(svg);
@@ -60,8 +80,8 @@
       svg.setAttribute("viewBox", [clamp(x, 0, width - w), clamp(y, 0, height - h), w, h].join(" "));
     }
 
-    function countryCenter(country) {
-      return country.dataset.center.split(" ").map(Number);
+    function placeCenter(place) {
+      return place.dataset.center.split(" ").map(Number);
     }
 
     function hideTip() {
@@ -70,13 +90,13 @@
       tooltip.hidden = true;
     }
 
-    function showTip(country, x, y) {
-      if (!country) { hideTip(); return; }
-      if (highlighted !== country) {
+    function showTip(place, x, y) {
+      if (!place) { hideTip(); return; }
+      if (highlighted !== place) {
         hideTip();
-        highlighted = country;
-        country.classList.add("is-highlighted");
-        tooltip.textContent = country.dataset.name + " · " + (visited.has(country.id) ? "방문" : otherStatus);
+        highlighted = place;
+        place.classList.add("is-highlighted");
+        tooltip.textContent = placeLabel(place) + " · " + (place.classList.contains("is-visited") ? "방문" : otherStatus);
         tooltip.hidden = false;
       }
       const frame = wrapper.getBoundingClientRect();
@@ -93,7 +113,7 @@
       const view = svg.viewBox.baseVal;
       let cx = view.x + view.width / 2;
       let cy = view.y + view.height / 2;
-      if (selected && target > level) [cx, cy] = countryCenter(selected);
+      if (selected && target > level) [cx, cy] = placeCenter(selected);
       level = target;
       moveView(cx - width / scales[level] / 2, cy - height / scales[level] / 2);
       if (level === 0) selected = null;
@@ -107,8 +127,8 @@
     zoomOut.addEventListener("click", () => changeZoom(level - 1));
     reset.addEventListener("click", () => changeZoom(0));
 
-    function countryAt(event) {
-      return event.target.closest("#tm-land path");
+    function placeAt(event) {
+      return event.target.closest("#tm-land path, .map-place");
     }
 
     svg.addEventListener("pointerdown", event => {
@@ -134,7 +154,7 @@
         const pixelsPerUnit = svg.getScreenCTM().a;
         moveView(drag.left - dx / pixelsPerUnit, drag.top - dy / pixelsPerUnit);
       } else if (event.pointerType === "mouse") {
-        showTip(countryAt(event), event.clientX, event.clientY);
+        showTip(placeAt(event), event.clientX, event.clientY);
       }
     });
 
@@ -159,21 +179,21 @@
     });
     svg.addEventListener("click", event => {
       if (suppressClick) return;
-      selected = countryAt(event);
+      selected = placeAt(event);
       showTip(selected, event.clientX, event.clientY);
     });
 
     svg.addEventListener("focusin", event => {
-      const country = countryAt(event);
-      if (!country) return;
-      selected = country;
-      const [x, y] = countryCenter(country);
+      const place = placeAt(event);
+      if (!place) return;
+      selected = place;
+      const [x, y] = placeCenter(place);
       const view = svg.viewBox.baseVal;
       if (x < view.x || y < view.y || x > view.x + view.width || y > view.y + view.height) {
         moveView(x - view.width / 2, y - view.height / 2);
       }
       const screen = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM());
-      showTip(country, screen.x, screen.y);
+      showTip(place, screen.x, screen.y);
     });
     svg.addEventListener("focusout", hideTip);
     svg.addEventListener("keydown", event => {
