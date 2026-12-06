@@ -1026,6 +1026,15 @@
     }
 
     layoutMasonry(travelGallery, shown.map(createJourneyCard));
+    // 높이가 다른 카드라 열을 정한 뒤 맞바꿔야 다른 연작의 자리도 유지된다.
+    var newYorkCard = travelGallery.querySelector('[data-journey-id="new-york-usa"]');
+    var asiaCard = travelGallery.querySelector('[data-journey-id="annapurna-trek-nepal-india-sri-lanka-indonesia"]');
+    if (newYorkCard && asiaCard) {
+      var newYorkSlot = document.createComment("뉴욕 카드 자리");
+      newYorkCard.replaceWith(newYorkSlot);
+      asiaCard.replaceWith(newYorkCard);
+      newYorkSlot.replaceWith(asiaCard);
+    }
     updateTravelMore();
   }
 
