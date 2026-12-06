@@ -29,7 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body id="top">
   <a class="skip-link" href="#work">본문으로 건너뛰기</a>
@@ -43,6 +43,7 @@
       <a href="#work" class="nav__link">Work</a>
       <a href="#filmography" class="nav__link">Filmography</a>
       <a href="#personal" class="nav__link">Personal</a>
+      <a href="#travel-map" class="nav__link" aria-label="Travel Map"><span class="nav-map-full">Travel </span>Map</a>
       <a href="#contact" class="nav__link">Contact</a>
     </nav>
   </header>
@@ -267,6 +268,42 @@
       <p class="work-status" id="travelStatus" role="status">사진을 불러오는 중…</p>
     </section>
 
+    <!-- ── Travel Map ───────────────────────────────────── -->
+    <section class="section travel-map-section" id="travel-map" aria-labelledby="travelMapTitle">
+      <div class="section-head section-header">
+        <span class="section-index section-label">ARCHIVE</span>
+        <div class="section-head__text">
+          <h2 class="section-title" id="travelMapTitle">Travel Map</h2>
+          <p class="section-desc">
+            <strong id="visited-country-count">21</strong> Countries &middot;
+            <strong id="visited-continent-count">4</strong> Continents
+          </p>
+        </div>
+      </div>
+
+      <div class="map-legend" aria-label="지도 범례">
+        <span class="legend-item"><i class="dot visited" aria-hidden="true"></i> Visited</span>
+        <span class="legend-item"><i class="dot unvisited" aria-hidden="true"></i> <span id="map-other-label">Not Yet Mapped</span></span>
+      </div>
+
+      <div class="map-wrapper">
+        <div id="world-travel-map">
+          <object type="image/svg+xml" data="assets/travel-world.svg" aria-label="방문한 나라를 표시한 세계 지도">
+            <a href="assets/travel-world.svg">여행 지도 열기</a>
+          </object>
+        </div>
+        <div id="map-tooltip" class="map-tooltip" hidden></div>
+        <div class="map-footer">
+          <p class="map-note" id="map-archive-note">개인 작업에 담긴 <span id="map-recorded-count">12</span>개국을 표시했습니다.</p>
+          <div class="map-controls" role="group" aria-label="지도 배율" hidden>
+            <button type="button" id="map-zoom-in" aria-label="지도 확대" aria-controls="world-travel-map">+</button>
+            <button type="button" id="map-zoom-out" aria-label="지도 축소" aria-controls="world-travel-map" disabled>&minus;</button>
+            <button type="button" id="map-zoom-reset" aria-label="지도 전체 보기" aria-controls="world-travel-map" disabled>Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ── Contact ──────────────────────────────────────── -->
     <section class="section contact" id="contact" aria-labelledby="contactTitle">
       <div class="section-head">
@@ -365,5 +402,6 @@
   <!-- works-fallback:end -->
 
   <script src="script.js?v=12"></script>
+  <script src="travel-map.js?v=1"></script>
 </body>
 </html>
