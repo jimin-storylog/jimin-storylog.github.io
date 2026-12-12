@@ -341,6 +341,30 @@ button {
   max-width: 52ch;
 }
 
+.section-desc,
+.section-note {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.section-term {
+  white-space: nowrap;
+}
+
+.works .section-desc {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: #625f56;
+}
+
+.section-note {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: #625f56;
+  max-width: 52ch;
+}
+
 /* ---------- Filters ---------- */
 .filters {
   display: flex;
