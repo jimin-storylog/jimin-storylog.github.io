@@ -123,7 +123,8 @@
   var activeFilter = "featured";
   var workMore = document.getElementById("workMore");
   var workMoreCount = document.getElementById("workMoreCount");
-  var featuredIds = ["work-zhbqpt15", "film-stage-04", "work-vhwk5z2l",
+  var leadWorkId = "drama-still";
+  var featuredIds = [leadWorkId, "film-stage-04", "work-zhbqpt15",
     "film-drama-10", "film-stage-02", "documentary-books"];
 
   function featuredWorks() {
@@ -433,6 +434,10 @@
     var shown = featured ? featuredWorks() : works.filter(function (work) {
       return activeFilter === "all" || work.category === activeFilter;
     });
+    if (!featured) {
+      var lead = shown.findIndex(function (work) { return work.id === leadWorkId; });
+      if (lead > 0) shown.unshift(shown.splice(lead, 1)[0]);
+    }
     gallery.classList.toggle("gallery--selected", featured);
     if (workMore) workMore.hidden = !featured || works.length <= shown.length;
     if (workMoreCount) workMoreCount.textContent = "(" + works.length + ")";
