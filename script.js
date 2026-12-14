@@ -120,7 +120,17 @@
   var statusEl = document.getElementById("workStatus");
 
   var works = [];
-  var activeFilter = "all";
+  var activeFilter = "featured";
+  var workMore = document.getElementById("workMore");
+  var workMoreCount = document.getElementById("workMoreCount");
+  var featuredIds = ["work-zhbqpt15", "film-stage-04", "work-vhwk5z2l",
+    "film-drama-10", "film-stage-02", "documentary-books"];
+
+  function featuredWorks() {
+    return featuredIds.map(function (id) {
+      return works.find(function (work) { return work.id === id; });
+    }).filter(Boolean);
+  }
   var galleryCols = 0;
   var openViewer = function () {};  // 아래 뷰어 블록에서 채운다
 
@@ -231,12 +241,13 @@
       counts[work.category] = (counts[work.category] || 0) + 1;
     });
 
+    var featuredCount = featuredWorks().length;
+    if (!featuredCount && activeFilter === "featured") activeFilter = "all";
+    if (featuredCount) addFilter("featured", "대표작", featuredCount);
     addFilter("all", "전체", works.length);
 
-    /* 대표 카테고리 6개는 작품이 아직 없어도(개수 0) 모두 보여 준다.
-       카테고리 구성이 한눈에 보이고, 눌렀을 때 빈 상태 안내가 나온다. */
     CATEGORY_ORDER.forEach(function (key) {
-      addFilter(key, catOf(key).ko, counts[key] || 0);
+      if (counts[key]) addFilter(key, catOf(key).ko, counts[key]);
     });
 
     function addFilter(key, label, count) {
@@ -406,12 +417,25 @@
     });
   }
 
+  if (workMore && filterBar) {
+    workMore.addEventListener("click", function () {
+      var allButton = filterBar.querySelector('[data-filter="all"]');
+      if (!allButton) return;
+      allButton.click();
+      allButton.focus();
+    });
+  }
+
   function renderGallery() {
     if (!gallery) return;
 
-    var shown = works.filter(function (work) {
+    var featured = activeFilter === "featured";
+    var shown = featured ? featuredWorks() : works.filter(function (work) {
       return activeFilter === "all" || work.category === activeFilter;
     });
+    gallery.classList.toggle("gallery--selected", featured);
+    if (workMore) workMore.hidden = !featured || works.length <= shown.length;
+    if (workMoreCount) workMoreCount.textContent = "(" + works.length + ")";
 
     galleryCols = galleryColumns();
 
@@ -422,7 +446,11 @@
     }
 
     setStatus("");
-    layoutMasonry(gallery, shown.map(createCard));
+    if (featured) {
+      gallery.replaceChildren.apply(gallery, shown.map(createCard));
+    } else {
+      layoutMasonry(gallery, shown.map(createCard));
+    }
   }
 
   function galleryColumns() {
