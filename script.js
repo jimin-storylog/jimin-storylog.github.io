@@ -125,7 +125,7 @@
   var workMoreCount = document.getElementById("workMoreCount");
   var leadWorkId = "drama-still";
   var featuredIds = [leadWorkId, "film-stage-04", "work-zhbqpt15",
-    "film-drama-10", "film-stage-02", "documentary-books"];
+    "behind-cuts", "film-stage-02", "documentary-books"];
 
   function featuredWorks() {
     return featuredIds.map(function (id) {
