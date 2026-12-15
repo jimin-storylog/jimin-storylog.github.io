@@ -427,6 +427,35 @@
     });
   }
 
+  function layoutCoverRows(container, cards, columnCount) {
+    var rows = document.createDocumentFragment();
+
+    cards.forEach(function (card, index) {
+      if (index % columnCount === 0) {
+        var row = document.createElement("div");
+        row.className = "gallery__row";
+        rows.appendChild(row);
+      }
+
+      var image = card.querySelector(".work__frame img");
+      var width = Number(image.getAttribute("width"));
+      var height = Number(image.getAttribute("height"));
+      var ratio = width > 0 && height > 0 ? width / height : 1.5;
+      card.style.setProperty("--cover-ratio", ratio);
+      function syncCoverRatio() {
+        if (image.naturalWidth && image.naturalHeight) {
+          card.style.setProperty("--cover-ratio", image.naturalWidth / image.naturalHeight);
+        }
+      }
+      if (image.complete) syncCoverRatio();
+      else image.addEventListener("load", syncCoverRatio, { once: true });
+
+      rows.lastElementChild.appendChild(card);
+    });
+
+    container.replaceChildren(rows);
+  }
+
   function renderGallery() {
     if (!gallery) return;
 
@@ -438,7 +467,7 @@
       var lead = shown.findIndex(function (work) { return work.id === leadWorkId; });
       if (lead > 0) shown.unshift(shown.splice(lead, 1)[0]);
     }
-    gallery.classList.toggle("gallery--selected", featured);
+    gallery.classList.toggle("gallery--rows", featured);
     if (workMore) workMore.hidden = !featured || works.length <= shown.length;
     if (workMoreCount) workMoreCount.textContent = "(" + works.length + ")";
 
@@ -452,7 +481,7 @@
 
     setStatus("");
     if (featured) {
-      gallery.replaceChildren.apply(gallery, shown.map(createCard));
+      layoutCoverRows(gallery, shown.map(createCard), Math.min(galleryCols, 3));
     } else {
       layoutMasonry(gallery, shown.map(createCard));
     }
@@ -1037,6 +1066,7 @@
 
     var featured = activeJourney === "all" && !travelExpanded;
     travelGallery.classList.toggle("is-featured", featured);
+    travelGallery.classList.toggle("gallery--rows", featured);
 
     if (!shown.length) {
       travelGallery.innerHTML = "";
@@ -1053,7 +1083,7 @@
 
     if (featured) {
       var lead = shown.slice(0, TRAVEL_LEAD_COUNT);
-      layoutMasonry(travelGallery, lead.map(createJourneyCard), featuredCols());
+      layoutCoverRows(travelGallery, lead.map(createJourneyCard), featuredCols());
       updateTravelMore();
       return;
     }
