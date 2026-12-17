@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27T06:24:32.000Z",
+  "updated": "2026-12-17T09:53:09.184Z",
   "works": [
     {
       "id": "work-vhwk5z2l",
@@ -34,20 +34,8 @@
           "h": 1600
         },
         {
-          "src": "assets/work/still-02.jpg",
-          "caption": "반시밀당반시상",
-          "w": 1067,
-          "h": 1600
-        },
-        {
-          "src": "assets/work/still-05.jpg",
-          "caption": "슈룹",
-          "w": 1600,
-          "h": 1014
-        },
-        {
-          "src": "assets/uploads/drama-still-1795569293298-3.jpg",
-          "caption": "이 강에는 달이 흐른다",
+          "src": "assets/uploads/drama-still-1797501186935-1.jpg",
+          "caption": "",
           "w": 1600,
           "h": 1067
         }
@@ -1155,12 +1143,6 @@
           "src": "assets/uploads/film-drama-10-1795576533683-79.jpg",
           "caption": "",
           "w": 1138,
-          "h": 1600
-        },
-        {
-          "src": "assets/uploads/film-drama-10-1795576533683-80.jpg",
-          "caption": "",
-          "w": 1600,
           "h": 1600
         }
       ]
